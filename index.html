@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -399,6 +400,39 @@
             margin: 2px 0;
         }
 
+        /* ===== MAP ===== */
+        #map {
+            height: 420px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1;
+        }
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 14px;
+            font-size: 0.88em;
+            color: var(--text-light);
+        }
+        .map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .mini-map {
+            height: 200px;
+            border-radius: 8px;
+            margin-top: 12px;
+            z-index: 1;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
             .hero h1 { font-size: 2em; }
@@ -435,6 +469,7 @@
         <a href="#transport">交通</a>
         <a href="#oncall">排班</a>
         <a href="#hotel">住宿</a>
+        <a href="#map-section">地图</a>
         <a href="#tickets">门票</a>
         <a href="#day1">Day 1</a>
         <a href="#day2">Day 2</a>
@@ -499,10 +534,20 @@
         <div class="hotel-info">
             <h3>全季酒店（北京广安门店）</h3>
             <p>📍 北京广安门</p>
-            <p style="margin-top: 4px;">
-                <a href="https://map.baidu.com/search/%E5%85%A8%E5%AD%A3%E9%85%92%E5%BA%97%E5%8C%97%E4%BA%AC%E5%B9%BF%E5%AE%89%E9%97%A8%E5%BA%97" target="_blank" style="color: var(--red); text-decoration: none; font-weight: 500;">🗺️ 查看地图</a>
-            </p>
         </div>
+    </div>
+    <div id="map-hotel" class="mini-map"></div>
+</section>
+
+<!-- ===== MAP ===== -->
+<section id="map-section">
+    <h2 class="section-title"><span class="icon">🗺️</span> 全程地图</h2>
+    <div id="map"></div>
+    <div class="map-legend">
+        <div class="map-legend-item"><div class="legend-dot" style="background:#555;"></div> 住宿</div>
+        <div class="map-legend-item"><div class="legend-dot" style="background:var(--red);"></div> Day 1</div>
+        <div class="map-legend-item"><div class="legend-dot" style="background:var(--gold);"></div> Day 2</div>
+        <div class="map-legend-item"><div class="legend-dot" style="background:var(--green);"></div> Day 3</div>
     </div>
 </section>
 
@@ -556,6 +601,7 @@
                     <p>路线一：长安街木樨地桥北经钓鱼台经建设部北行二百米过红绿灯左转右手边即到</p>
                     <p>路线二：西二环官园桥沿车公庄大街向西直行临近三里河交叉口即到</p>
                 </div>
+                <div id="map-xinjiang" class="mini-map"></div>
             </div>
         </div>
     </div>
@@ -606,6 +652,7 @@
                     <p><span class="label">服务电话：</span><a href="tel:18600004848" style="color: var(--red); text-decoration: none;">18600004848</a></p>
                     <p><span class="label">导航：</span>搜索「聚宝源潘家园店」即可抵达</p>
                 </div>
+                <div id="map-jubaoyuan" class="mini-map"></div>
             </div>
         </div>
     </div>
@@ -644,6 +691,7 @@
                     <p><span class="label">联系电话：</span><a href="tel:13911921320" style="color: var(--red); text-decoration: none;">13911921320</a></p>
                     <p><span class="label">地址：</span>北京市东城区东直门内大街235号</p>
                 </div>
+                <div id="map-huajia" class="mini-map"></div>
             </div>
         </div>
     </div>
@@ -654,11 +702,11 @@
     <p style="margin-top: 6px; font-size: 0.8em;">祝大家旅途愉快！</p>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-// Highlight active nav link on scroll
+// ===== Nav highlight =====
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-inner a');
-
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -669,8 +717,62 @@ const observer = new IntersectionObserver((entries) => {
         }
     });
 }, { rootMargin: '-80px 0px -60% 0px' });
-
 sections.forEach(s => observer.observe(s));
+
+// ===== Map setup =====
+const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tileAttr = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+// Color-coded circle markers
+function makeIcon(color) {
+    return L.divIcon({
+        className: '',
+        html: '<div style="width:14px;height:14px;border-radius:50%;background:' + color +
+              ';border:2.5px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+        popupAnchor: [0, -10]
+    });
+}
+
+const locations = [
+    { name: '🏨 全季酒店(广安门店)',   lat: 39.8950, lng: 116.3480, color: '#555',    day: '住宿' },
+    { name: '🍖 新疆大厦嘉宾楼',       lat: 39.9110, lng: 116.3350, color: '#C53D43', day: 'Day1' },
+    { name: '🏯 故宫博物院',           lat: 39.9163, lng: 116.3972, color: '#D4A04A', day: 'Day2' },
+    { name: '⛰️ 景山公园',            lat: 39.9245, lng: 116.3965, color: '#D4A04A', day: 'Day2' },
+    { name: '🍜 方砖厂炸酱面(王府井)',  lat: 39.9165, lng: 116.4090, color: '#D4A04A', day: 'Day2' },
+    { name: '🏛️ 天坛公园',            lat: 39.8822, lng: 116.4066, color: '#D4A04A', day: 'Day2' },
+    { name: '🍲 聚宝源(潘家园店)',      lat: 39.8746, lng: 116.4609, color: '#D4A04A', day: 'Day2' },
+    { name: '🛕 雍和宫',              lat: 39.9468, lng: 116.4167, color: '#2B6E4F', day: 'Day3' },
+    { name: '🚶 五道营胡同',           lat: 39.9470, lng: 116.4100, color: '#2B6E4F', day: 'Day3' },
+    { name: '🍽️ 花家怡园·四合院总店',  lat: 39.9400, lng: 116.4200, color: '#2B6E4F', day: 'Day3' },
+];
+
+// ===== Main map =====
+const mainMap = L.map('map').setView([39.91, 116.39], 12);
+L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 18 }).addTo(mainMap);
+
+locations.forEach(loc => {
+    L.marker([loc.lat, loc.lng], { icon: makeIcon(loc.color) })
+        .addTo(mainMap)
+        .bindPopup('<strong>' + loc.name + '</strong><br><span style="color:#888;font-size:12px;">' + loc.day + '</span>');
+});
+
+// ===== Mini maps =====
+function createMiniMap(elementId, lat, lng, name, zoom) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const m = L.map(el, { scrollWheelZoom: false, dragging: true, zoomControl: false }).setView([lat, lng], zoom || 15);
+    L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 18 }).addTo(m);
+    L.marker([lat, lng]).addTo(m).bindPopup(name).openPopup();
+    // Fix tile rendering on hidden/lazy elements
+    setTimeout(() => m.invalidateSize(), 300);
+}
+
+createMiniMap('map-hotel',     39.8950, 116.3480, '全季酒店(广安门店)', 15);
+createMiniMap('map-xinjiang',  39.9110, 116.3350, '新疆大厦嘉宾楼',    15);
+createMiniMap('map-jubaoyuan', 39.8746, 116.4609, '聚宝源(潘家园店)',   15);
+createMiniMap('map-huajia',    39.9400, 116.4200, '花家怡园·四合院总店', 15);
 </script>
 
 </body>
