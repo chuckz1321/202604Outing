@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京之旅 2026 | 4月17-19日</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --red: #C53D43;
+            --gold: #D4A04A;
+            --green: #2B6E4F;
+            --bg: #FDF6EC;
+            --card: #FFFFFF;
+            --text: #2D2D2D;
+            --text-light: #6B6B6B;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 6px 24px rgba(0,0,0,0.12);
+            --radius: 12px;
+        }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(253, 246, 236, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding: 0 16px;
+        }
+        .nav-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .nav-inner::-webkit-scrollbar { display: none; }
+        .nav-inner a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 14px 12px;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav-inner a:hover, .nav-inner a.active {
+            color: var(--red);
+            border-bottom-color: var(--red);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: linear-gradient(135deg, var(--red) 0%, #E8734A 50%, var(--gold) 100%);
+            color: white;
+            text-align: center;
+            padding: 60px 20px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+        .hero h1 {
+            font-size: 2.8em;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            position: relative;
+        }
+        .hero .subtitle {
+            font-size: 1.2em;
+            font-weight: 300;
+            margin-top: 8px;
+            opacity: 0.9;
+            position: relative;
+        }
+        .hero .date-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            padding: 8px 24px;
+            border-radius: 50px;
+            margin-top: 20px;
+            font-weight: 500;
+            font-size: 1em;
+            position: relative;
+        }
+
+        /* ===== SECTIONS ===== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        section {
+            margin: 40px auto;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: var(--shadow-hover); }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        /* ===== TRANSPORT ===== */
+        .transport-card {
+            text-align: center;
+        }
+        .transport-card .city {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .transport-card .mode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 0;
+            color: var(--text-light);
+            font-size: 0.95em;
+        }
+        .transport-card .mode .emoji {
+            font-size: 1.2em;
+        }
+
+        /* ===== ONCALL ===== */
+        .oncall-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .oncall-item {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .oncall-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+        .oncall-name { font-weight: 600; }
+        .oncall-desc { font-size: 0.85em; color: var(--text-light); }
+
+        /* ===== HOTEL ===== */
+        .hotel-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .hotel-icon {
+            font-size: 3em;
+        }
+        .hotel-info h3 {
+            font-size: 1.15em;
+            font-weight: 700;
+        }
+        .hotel-info p {
+            color: var(--text-light);
+            font-size: 0.95em;
+        }
+
+        /* ===== TICKETS ===== */
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ticket-item {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px 20px;
+            border-left: 4px solid var(--gold);
+        }
+        .ticket-item h4 {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 1em;
+        }
+        .ticket-item p {
+            font-size: 0.9em;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ===== DAY TIMELINE ===== */
+        .day-header {
+            padding: 16px 24px;
+            border-radius: var(--radius);
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .day1-color { background: var(--red); }
+        .day2-color { background: var(--gold); }
+        .day3-color { background: var(--green); }
+
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #E0D6C8;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+            background: var(--bg);
+        }
+        .day1 .timeline-item::before { border-color: var(--red); }
+        .day2 .timeline-item::before { border-color: var(--gold); }
+        .day3 .timeline-item::before { border-color: var(--green); }
+
+        .timeline-time {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        .timeline-content {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px 20px;
+        }
+        .timeline-content h4 {
+            font-size: 1.05em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .timeline-content p, .timeline-content li {
+            font-size: 0.92em;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+        .timeline-content ul {
+            list-style: none;
+            padding: 0;
+        }
+        .timeline-content li::before {
+            content: '•';
+            color: var(--gold);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        /* ===== RESTAURANT INFO ===== */
+        .restaurant-box {
+            background: linear-gradient(135deg, #FFF9F0 0%, #FFF5E6 100%);
+            border: 1px solid #F0E0C8;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-top: 12px;
+        }
+        .restaurant-box h5 {
+            font-size: 0.95em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--red);
+        }
+        .restaurant-box p {
+            font-size: 0.88em;
+            color: var(--text);
+            line-height: 1.7;
+            margin: 2px 0;
+        }
+        .restaurant-box .label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* ===== TAG ===== */
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.78em;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        .tag-optional {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+        .tag-booked {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            font-size: 0.85em;
+            border-top: 1px solid rgba(0,0,0,0.06);
+            margin-top: 60px;
+        }
+
+        /* ===== ROUTE BOX ===== */
+        .route-box {
+            background: #F5F0E8;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            font-size: 0.88em;
+        }
+        .route-box strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.9em;
+            color: var(--text);
+        }
+        .route-box p {
+            color: var(--text-light);
+            margin: 2px 0;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2em; }
+            .hero .subtitle { font-size: 1em; }
+            section { margin: 28px auto; }
+            .section-title { font-size: 1.3em; }
+            .card { padding: 18px; }
+            .hotel-card { flex-direction: column; text-align: center; }
+            .day-header { font-size: 1.1em; padding: 14px 18px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero { padding: 40px 16px 36px; }
+            .hero h1 { font-size: 1.7em; }
+            .card-grid { grid-template-columns: 1fr; }
+            .oncall-grid { grid-template-columns: 1fr; }
+            nav { padding: 0 8px; }
+            .nav-inner a { font-size: 13px; padding: 12px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+    <h1>北京之旅 2026</h1>
+    <p class="subtitle">团队出行 · 探访古都</p>
+    <span class="date-badge">📅 4月17日 - 4月19日</span>
+</header>
+
+<!-- ===== NAV ===== -->
+<nav>
+    <div class="nav-inner">
+        <a href="#transport">交通</a>
+        <a href="#oncall">排班</a>
+        <a href="#hotel">住宿</a>
+        <a href="#tickets">门票</a>
+        <a href="#day1">Day 1</a>
+        <a href="#day2">Day 2</a>
+        <a href="#day3">Day 3</a>
+    </div>
+</nav>
+
+<!-- ===== TRANSPORT ===== -->
+<section id="transport">
+    <h2 class="section-title"><span class="icon">🚀</span> 交通信息</h2>
+    <div class="card-grid">
+        <div class="card transport-card">
+            <div class="city">上海 → 北京</div>
+            <div class="mode"><span class="emoji">✈️</span> 飞机 约 2 小时</div>
+            <div class="mode"><span class="emoji">🚄</span> 高铁 约 4-6 小时</div>
+        </div>
+        <div class="card transport-card">
+            <div class="city">无锡 → 北京</div>
+            <div class="mode"><span class="emoji">✈️</span> 飞机 约 2 小时</div>
+            <div class="mode"><span class="emoji">🚄</span> 高铁 约 4-6 小时</div>
+        </div>
+        <div class="card transport-card">
+            <div class="city">成都 → 北京</div>
+            <div class="mode"><span class="emoji">✈️</span> 飞机 约 3 小时</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ONCALL ===== -->
+<section id="oncall">
+    <h2 class="section-title"><span class="icon">📋</span> 排班安排</h2>
+    <div class="oncall-grid">
+        <div class="oncall-item">
+            <div class="oncall-avatar" style="background: var(--red);">H</div>
+            <div>
+                <div class="oncall-name">Hongming</div>
+                <div class="oncall-desc">周内 On-Call</div>
+            </div>
+        </div>
+        <div class="oncall-item">
+            <div class="oncall-avatar" style="background: var(--gold);">C</div>
+            <div>
+                <div class="oncall-name">Chenyuan</div>
+                <div class="oncall-desc">晚班</div>
+            </div>
+        </div>
+        <div class="oncall-item">
+            <div class="oncall-avatar" style="background: var(--green);">C</div>
+            <div>
+                <div class="oncall-name">Chuck</div>
+                <div class="oncall-desc">周末 On-Call</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HOTEL ===== -->
+<section id="hotel">
+    <h2 class="section-title"><span class="icon">🏨</span> 住宿信息</h2>
+    <div class="card hotel-card">
+        <div class="hotel-icon">🏨</div>
+        <div class="hotel-info">
+            <h3>全季酒店（北京广安门店）</h3>
+            <p>📍 北京广安门</p>
+            <p style="margin-top: 4px;">
+                <a href="https://map.baidu.com/search/%E5%85%A8%E5%AD%A3%E9%85%92%E5%BA%97%E5%8C%97%E4%BA%AC%E5%B9%BF%E5%AE%89%E9%97%A8%E5%BA%97" target="_blank" style="color: var(--red); text-decoration: none; font-weight: 500;">🗺️ 查看地图</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TICKETS ===== -->
+<section id="tickets">
+    <h2 class="section-title"><span class="icon">🎫</span> 门票预约指南</h2>
+    <div class="ticket-list">
+        <div class="ticket-item">
+            <h4>🏯 故宫博物院</h4>
+            <p>微信搜索小程序<strong>「故宫博物院」</strong>，提前一周 20:00 开始预约，相对好预约。<br>可同时购买<strong>珍宝馆</strong>和<strong>钟表馆</strong>的票，付款前可勾选。</p>
+        </div>
+        <div class="ticket-item">
+            <h4>⛰️ 景山公园</h4>
+            <p>关注公众号<strong>「畅游公园」</strong> → 开始购票 → 市属公园 → 景山公园</p>
+        </div>
+        <div class="ticket-item">
+            <h4>🏛️ 天坛公园</h4>
+            <p>关注公众号<strong>「畅游公园」</strong> → 开始购票 → 市属公园 → 天坛公园（全价联票）</p>
+        </div>
+        <div class="ticket-item">
+            <h4>🛕 雍和宫</h4>
+            <p>微信搜索<strong>「雍和宫游客信众服务」</strong> → 个人购票</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== DAY 1 ===== -->
+<section id="day1" class="day1">
+    <div class="day-header day1-color">📅 Day 1 · 4月17日（周四）</div>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-time">🌆 傍晚抵达</div>
+            <div class="timeline-content">
+                <h4>抵达北京，入住酒店</h4>
+                <p>到达后前往全季酒店（北京广安门店）办理入住。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🍽️ 18:00 晚餐</div>
+            <div class="timeline-content">
+                <h4>新疆大厦嘉宾楼 <span class="tag tag-booked">已预订</span></h4>
+                <p>品尝正宗新疆美食</p>
+                <div class="restaurant-box">
+                    <h5>📋 预订信息</h5>
+                    <p><span class="label">时间：</span>4月17日 18:00 晚餐</p>
+                    <p><span class="label">位置：</span>二层 贵宾2厅</p>
+                    <p><span class="label">地址：</span>北京市海淀区三里河路7号</p>
+                </div>
+                <div class="route-box">
+                    <strong>🚗 行走路线</strong>
+                    <p>路线一：长安街木樨地桥北经钓鱼台经建设部北行二百米过红绿灯左转右手边即到</p>
+                    <p>路线二：西二环官园桥沿车公庄大街向西直行临近三里河交叉口即到</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== DAY 2 ===== -->
+<section id="day2" class="day2">
+    <div class="day-header day2-color">📅 Day 2 · 4月18日（周五）</div>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-time">🌅 上午</div>
+            <div class="timeline-content">
+                <h4>🏯 故宫博物院</h4>
+                <p>预计游览 3-4 小时。建议提前在小程序购买门票，可同时勾选珍宝馆和钟表馆。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🌄 上午末（可选）</div>
+            <div class="timeline-content">
+                <h4>⛰️ 景山公园 <span class="tag tag-optional">可选</span></h4>
+                <p>故宫出来后可登景山俯瞰紫禁城全景，预计 1 小时。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🍜 中午</div>
+            <div class="timeline-content">
+                <h4>方砖厂炸酱面</h4>
+                <p>坐公交车前往王府井，品尝老北京炸酱面。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">☀️ 下午</div>
+            <div class="timeline-content">
+                <h4>🏛️ 天坛公园</h4>
+                <p>游览天坛，感受古代祭天文化。建议购买全价联票。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🍲 晚餐（需打车）</div>
+            <div class="timeline-content">
+                <h4>聚宝源（潘家园店） <span class="tag tag-booked">已预订</span></h4>
+                <p>正宗老北京铜锅涮肉</p>
+                <div class="restaurant-box">
+                    <h5>📋 预订信息</h5>
+                    <p><span class="label">时间：</span>4月18日 周六 晚餐</p>
+                    <p><span class="label">预定截止：</span>19:30</p>
+                    <p><span class="label">包房：</span>昌瑞</p>
+                    <p><span class="label">服务电话：</span><a href="tel:18600004848" style="color: var(--red); text-decoration: none;">18600004848</a></p>
+                    <p><span class="label">导航：</span>搜索「聚宝源潘家园店」即可抵达</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== DAY 3 ===== -->
+<section id="day3" class="day3">
+    <div class="day-header day3-color">📅 Day 3 · 4月19日（周六）</div>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-time">🚕 上午出发</div>
+            <div class="timeline-content">
+                <h4>🛕 雍和宫</h4>
+                <p>打车前往雍和宫地铁站 <strong>C 口</strong>。检票进去后可以领香。预计 2-3 小时。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🚶 游览周边</div>
+            <div class="timeline-content">
+                <h4>五道营胡同 / 孔庙和国子监</h4>
+                <p>雍和宫往西走，紧挨着有五道营胡同、孔庙和国子监，可随意逛逛。</p>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-time">🍽️ 11:30 午宴</div>
+            <div class="timeline-content">
+                <h4>花家怡园 · 四合院总店 <span class="tag tag-booked">已预订</span></h4>
+                <p>从雍和宫出口往南步行约 600m 即到。</p>
+                <div class="restaurant-box">
+                    <h5>📋 预订信息</h5>
+                    <p><span class="label">时间：</span>4月19日 午宴 11:30</p>
+                    <p><span class="label">包间：</span>2792</p>
+                    <p><span class="label">预定贵宾：</span>张先生</p>
+                    <p><span class="label">人数：</span>15位</p>
+                    <p><span class="label">总经理：</span>南金刚</p>
+                    <p><span class="label">联系电话：</span><a href="tel:13911921320" style="color: var(--red); text-decoration: none;">13911921320</a></p>
+                    <p><span class="label">地址：</span>北京市东城区东直门内大街235号</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>🏯 北京之旅 2026 · 4月17-19日</p>
+    <p style="margin-top: 6px; font-size: 0.8em;">祝大家旅途愉快！</p>
+</footer>
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-inner a');
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            navLinks.forEach(link => {
+                link.classList.toggle('active',
+                    link.getAttribute('href') === '#' + entry.target.id);
+            });
+        }
+    });
+}, { rootMargin: '-80px 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
